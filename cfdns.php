@@ -1228,6 +1228,18 @@ html[data-theme="light"] .account-empty { border-color: var(--border2); }
 html[data-theme="light"] .pager { color: #64748b; }
 html[data-theme="light"] .list-head { color: #64748b; }
 
+
+/* GitHub 仓库图标链接 */
+.btn.gh-link{width:38px;min-width:38px;min-height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.btn.gh-link svg{width:18px;height:18px;fill:currentColor;display:block}
+.auth-gh{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:4px}
+.gh-inline{display:inline-flex;align-items:center;gap:4px;color:var(--accent2);text-decoration:none;font-size:12px;line-height:1.2}
+.gh-inline svg{width:12px;height:12px;fill:currentColor;display:block;flex:none}
+html[data-theme="light"] .gh-inline{color:#c2410c}
+@media (max-width:640px){
+  .top-actions .btn.gh-link{width:36px;min-width:36px;min-height:36px;padding:0}
+  .top-actions .btn.gh-link svg{width:17px;height:17px}
+}
 </style>
 <script>
 (function () {
