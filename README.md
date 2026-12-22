@@ -99,7 +99,7 @@ cd fnos
 同一套页面与 API 还保留两个旧形态，供已有用户或特殊环境使用（**已同步主题配置：跟随系统浅色/深色 + 手动切换；仅保留中文界面**）：
 
 
-- PHP 单文件版：[`cfdns.php`](cfdns.php)，说明见仓库历史/原 README
+- PHP 单文件版：[`cfdns.php`](cfdns.php)，完整说明见 [PHP.md](PHP.md)
 - Cloudflare Workers 版：[`worker/`](worker/)、[`worker/README.md`](worker/README.md)
 
 日常飞牛 NAS 使用请优先选择 fnOS 应用版本。
