@@ -159,15 +159,21 @@ function findAccount(cfg, id) {
   return null;
 }
 
-async function makeAuthCookie(cfg) {
+function isHttpsReq(req) {
+  try { return new URL(req.url).protocol === 'https:'; } catch (e) { return true; }
+}
+
+async function makeAuthCookie(cfg, secure) {
   const exp = Date.now() + AUTH_MAX_AGE * 1000;
   const payload = String(exp);
   const sig = await hmacSign(cfg.secret, 'auth:' + payload);
-  return COOKIE_AUTH + '=' + payload + '.' + sig + '; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=' + AUTH_MAX_AGE;
+  const sec = secure === false ? '' : '; Secure';
+  return COOKIE_AUTH + '=' + payload + '.' + sig + '; Path=/; HttpOnly; SameSite=Lax' + sec + '; Max-Age=' + AUTH_MAX_AGE;
 }
 
-function clearAuthCookie() {
-  return COOKIE_AUTH + '=; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=0';
+function clearAuthCookie(secure) {
+  const sec = secure === false ? '' : '; Secure';
+  return COOKIE_AUTH + '=; Path=/; HttpOnly; SameSite=Lax' + sec + '; Max-Age=0';
 }
 
 async function isAuthed(request, cfg) {
@@ -419,7 +425,7 @@ async function actionSetup(ctx) {
   await saveConfig(ctx.env, cfg);
   ctx.cfg = cfg;
   ctx.authed = true;
-  ctx.extraHeaders.push('Set-Cookie: ' + (await makeAuthCookie(cfg)));
+  ctx.extraHeaders.push('Set-Cookie: ' + (await makeAuthCookie(cfg, isHttpsReq(ctx.req))));
   return { ok: true };
 }
 
@@ -431,12 +437,12 @@ async function actionLogin(ctx) {
   if (!ok) {
     fail(tr(ctx, '密码错误', 'Wrong password'), 401);
   }
-  ctx.extraHeaders.push('Set-Cookie: ' + (await makeAuthCookie(ctx.cfg)));
+  ctx.extraHeaders.push('Set-Cookie: ' + (await makeAuthCookie(ctx.cfg, isHttpsReq(ctx.req))));
   return { ok: true };
 }
 
 function actionLogout(ctx) {
-  ctx.extraHeaders.push('Set-Cookie: ' + clearAuthCookie());
+  ctx.extraHeaders.push('Set-Cookie: ' + clearAuthCookie(isHttpsReq(ctx.req)));
   return { ok: true };
 }
 
@@ -452,7 +458,7 @@ async function actionChangePassword(ctx) {
   ctx.cfg.password = await hashPassword(next);
   ctx.cfg.secret = randomToken(32);
   await saveConfig(ctx.env, ctx.cfg);
-  ctx.extraHeaders.push('Set-Cookie: ' + (await makeAuthCookie(ctx.cfg)));
+  ctx.extraHeaders.push('Set-Cookie: ' + (await makeAuthCookie(ctx.cfg, isHttpsReq(ctx.req))));
   return { ok: true };
 }
 
@@ -769,7 +775,7 @@ export default {
     let csrfCookie = '';
     if (!csrf || csrf.length < 20) {
       csrf = randomToken(24);
-      csrfCookie = COOKIE_CSRF + '=' + csrf + '; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=31536000';
+      csrfCookie = COOKIE_CSRF + '=' + csrf + '; Path=/; HttpOnly; SameSite=Lax' + (url.protocol === 'https:' ? '; Secure' : '') + '; Max-Age=31536000';
     }
     const html = renderPage({ view: view, csrf: csrf, tokenSet: tokenSet });
     const headers = buildResponseHeaders(csrfCookie ? ['Set-Cookie: ' + csrfCookie] : [], 'text/html; charset=utf-8');

@@ -1,0 +1,25 @@
+{
+  ".url": {
+    "CFDNSAdmin.main": {
+      "title": "CFDNS Admin",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "http",
+      "port": "18128",
+      "url": "/",
+      "allUsers": true,
+      "feature": {
+        "app": {
+          "navigationStyle": "custom",
+          "navigationBarTextStyle": "white",
+          "navigationBarBackgroundColor": "0b1120",
+          "statusBarStyle": "default",
+          "backgroundColor": "0b1120",
+          "pageOrientation": "auto",
+          "desktopMode": "auto",
+          "hideCopyLink": false
+        }
+      }
+    }
+  }
+}

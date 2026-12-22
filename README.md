@@ -24,6 +24,16 @@
 - 支持同样的多账号管理、DNS 记录管理、手机端界面、中英文切换
 - 部署步骤见 [worker/README.md](worker/README.md)（控制台粘贴或 Wrangler 两种方式）
 
+## fnOS 应用（Node.js 独立版）
+
+仓库里的 [`fnos/`](fnos/) 目录提供了 **飞牛 fnOS 应用**源码：
+
+- 使用 fnOS 的 Node.js 运行时（`nodejs_v22`），本地运行，不需要 PHP 或 Cloudflare Workers
+- 支持多账号、DNS 记录管理、移动端、中英文切换
+- 数据保存在 fnOS 应用数据目录，无需文件授权
+- 使用官方 `fnpack` 打包为 `.fpk` 安装包
+- 构建与安装步骤见 [fnos/README.md](fnos/README.md)
+
 ## 环境要求
 
 - PHP **8.1+**（使用 `never` 返回类型等特性；已在 PHP 8.5 测试）
@@ -86,6 +96,13 @@ worker/                Cloudflare Workers 版本
   worker.js            Worker 单文件（页面 + API）
   wrangler.toml        Wrangler 配置
   README.md            Workers 部署步骤
+fnos/                  飞牛 fnOS 应用（Node.js 独立版）
+  manifest             应用描述
+  app/                 服务端与 UI 入口
+  cmd/                 生命周期脚本
+  config/              权限与资源声明
+  build.sh             打包 .fpk 脚本
+  README.md            fnOS 构建与安装步骤
 LICENSE                MIT License
 ```
 
