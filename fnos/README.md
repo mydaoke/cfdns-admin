@@ -5,7 +5,7 @@
 - 页面与 API 复用 `worker/worker.js`（打包时复制为 `app/worker.mjs`）
 - 配置保存在 fnOS 应用运行数据目录（`TRIM_PKGVAR/config.json`，权限 600）
 - 支持多账号 Cloudflare API Token、DNS 记录管理、移动端
-- 飞牛版固定中文界面（隐藏语言切换按钮）
+- 纯中文界面（所有版本均已移除英文语言切换按钮）
 - 跟随系统浅色 / 深色主题（内置飞牛官方 JS SDK `@trimjs/web-app`），并支持手动切换（跟随系统 → 浅色 → 深色）
 - 顶栏和登录页带有「我的 GitHub 仓库」链接（带 GitHub 图标）
 - 安装向导显示免责声明，必须勾选同意后才能安装

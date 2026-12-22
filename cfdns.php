@@ -1299,7 +1299,7 @@ html[data-theme="light"] .list-head { color: #64748b; }
 
 <section id="view-setup" class="auth-wrap" hidden>
   <div class="auth-card">
-    <div class="auth-top"><button type="button" class="btn btn-sm theme-toggle" aria-label="主题切换" title="主题切换"></button><button type="button" class="btn btn-sm lang-toggle auth-lang">EN</button></div>
+    <div class="auth-top"><button type="button" class="btn btn-sm theme-toggle" aria-label="主题切换" title="主题切换"></button></div>
     <div class="brand">
       <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .9-8.9A6.5 6.5 0 0 0 6 9.5 4.75 4.75 0 0 0 6.5 19h11z"/></svg></div>
       <h1>Cloudflare DNS</h1>
@@ -1318,7 +1318,7 @@ html[data-theme="light"] .list-head { color: #64748b; }
 
 <section id="view-login" class="auth-wrap" hidden>
   <div class="auth-card">
-    <div class="auth-top"><button type="button" class="btn btn-sm theme-toggle" aria-label="主题切换" title="主题切换"></button><button type="button" class="btn btn-sm lang-toggle auth-lang">EN</button></div>
+    <div class="auth-top"><button type="button" class="btn btn-sm theme-toggle" aria-label="主题切换" title="主题切换"></button></div>
     <div class="brand">
       <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .9-8.9A6.5 6.5 0 0 0 6 9.5 4.75 4.75 0 0 0 6.5 19h11z"/></svg></div>
       <h1>Cloudflare DNS</h1>
@@ -1341,7 +1341,6 @@ html[data-theme="light"] .list-head { color: #64748b; }
     </div>
     <div class="top-actions">
       <button type="button" class="btn theme-toggle" id="theme-toggle-top" aria-label="主题切换" title="主题切换"></button>
-      <button class="btn" id="lang-toggle-top" type="button">EN</button>
       <button class="btn" id="btn-settings" data-i18n="settingsBtn">设置</button>
       <button class="btn" id="btn-logout" data-i18n="logoutBtn">退出</button>
     </div>
@@ -1716,13 +1715,6 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
   };
 
   let lang = 'zh';
-  try {
-    const saved = localStorage.getItem('cfdns_lang');
-    if (saved === 'zh' || saved === 'en') lang = saved;
-    else lang = ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0) ? 'zh' : 'en';
-  } catch (e) {
-    lang = ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0) ? 'zh' : 'en';
-  }
 
   function T(key, vars) {
     let s = (I18N[lang] && I18N[lang][key]) || (I18N.zh[key] || key);
@@ -2406,16 +2398,6 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
       const val = T(el.getAttribute('data-i18n-title'));
       if (val) el.setAttribute('title', val);
     });
-    const nextLabel = (lang === 'zh') ? 'EN' : '中文';
-    const topBtn = $('lang-toggle-top');
-    if (topBtn) {
-      topBtn.textContent = nextLabel;
-      topBtn.title = T('langTitle');
-    }
-    document.querySelectorAll('.auth-lang').forEach(function (el) {
-      el.textContent = nextLabel;
-      el.title = T('langTitle');
-    });
     if (window.__cfdnsTheme) {
       window.__cfdnsTheme.apply();
       updateThemeButtons();
@@ -2443,14 +2425,6 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
     }
   }
 
-  $('lang-toggle-top').addEventListener('click', function () {
-    setLang(lang === 'zh' ? 'en' : 'zh');
-  });
-  document.querySelectorAll('.auth-lang').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      setLang(lang === 'zh' ? 'en' : 'zh');
-    });
-  });
   document.querySelectorAll('.theme-toggle').forEach(function (btn) {
     btn.addEventListener('click', function () {
       if (!window.__cfdnsTheme) return;
