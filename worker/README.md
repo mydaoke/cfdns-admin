@@ -18,15 +18,20 @@ Cloudflare 控制台 → **Storage & Databases → KV → Create namespace**，�
 
 创建后在列表里复制该命名空间的 **ID**（32 位左右的一串字符，不是名字）。
 
-### 2. 把 KV ID 写进仓库的 wrangler.toml
+### 2. 检查仓库里的 wrangler.toml
 
-在 GitHub 打开仓库里的 `worker/wrangler.toml`，点击右上角铅笔编辑，把：
+仓库 `worker/wrangler.toml` 已配置好 KV 命名空间 id：
 
 ```toml
-id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+[[kv_namespaces]]
+binding = "CFDNS_KV"
+id = "325604f8d7944aefad06e8ff117dbc51"
 ```
 
-换成刚才复制的 KV ID，然后 **Commit changes** 到 `main` 分支。
+`binding = "CFDNS_KV"` 必须与代码里的 `env.CFDNS_KV` 一致；`id` 必须属于当前部署 Worker 的同一个 Cloudflare 账号。如果你 fork 到自己的账号，需要把 `id` 换成自己创建的 KV namespace id。
+
+> KV ID 不是密钥，可以放在仓库中；真正敏感的是 Cloudflare API Token 和应用管理密码。
+> 不建议再在 Cloudflare 控制台给同一个 Worker 手动添加同名 `CFDNS_KV` 绑定，避免与 Wrangler 配置冲突；以仓库 `wrangler.toml` 为准。
 
 ### 3. 在 Cloudflare 连接 GitHub 仓库
 
@@ -45,7 +50,7 @@ Cloudflare 控制台 → **Workers & Pages → Create → Workers → Connect to
 
 - 构建完成后打开分配的 `https://cfdns-admin.<你的子域>.workers.dev`
 - 首次访问设置管理密码，添加 Cloudflare API Token
-- 到 Worker → Settings → Bindings 确认已有 **KV namespace**，变量名为 `CFDNS_KV`
+- 部署后到 Worker → Settings → Bindings 确认已有 **KV namespace**，变量名为 `CFDNS_KV`（由 `wrangler.toml` 自动声明）
 
 之后修改仓库代码（例如 `worker/worker.js`），push 到 `main`，Cloudflare 会自动部署新版本。
 
@@ -63,13 +68,14 @@ Cloudflare 控制台 → **Storage & Databases → KV → Create namespace**，�
 
 进入刚创建的 Worker → **Edit code**（或 Quick Edit），把 `worker.js` 的全部内容替换进去 → **Deploy**。
 
-### 4. 绑定 KV（必须）
+### 4. 确认 KV 绑定
 
-Worker 页面 → **Settings → Bindings → Add → KV namespace**：
+如果使用仓库里的 `wrangler.toml` 自动部署，KV 绑定会在部署时自动创建，不需要在 Dashboard 手动添加同名绑定。部署后到 **Worker → Settings → Bindings** 确认存在：
 
-- Variable name：`CFDNS_KV`（必须一字不差）
-- KV namespace：选第 1 步创建的那个
-- 保存并 Deploy
+- Variable name：`CFDNS_KV`
+- KV namespace：`325604f8d7944aefad06e8ff117dbc51`
+
+如果你没有使用仓库的 `wrangler.toml`（例如在控制台直接粘贴代码部署），再手动添加同样的 KV namespace 绑定。
 
 ### 5. 打开后台
 
@@ -91,7 +97,7 @@ npm install
 npm install -g wrangler     # 或者直接用 npx wrangler
 wrangler login
 wrangler kv namespace create CFDNS_KV
-# 把输出里的 id 填进 wrangler.toml 的 REPLACE_WITH_YOUR_KV_NAMESPACE_ID
+# 把输出里的 id 填进 wrangler.toml 的 id 字段（仓库当前已填入本项目 KV ID）
 wrangler deploy
 ```
 
@@ -119,10 +125,18 @@ Cloudflare 控制台 → My Profile → API Tokens → Create Token，至少需�
 ## 常见问题
 
 **提示缺少 KV 绑定？**
-Worker Settings → Bindings 里加上 KV namespace，变量名填 `CFDNS_KV`，然后重新 Deploy。
+检查 `worker/wrangler.toml` 的 `[[kv_namespaces]]` 中 `binding = "CFDNS_KV"`、`id` 是否属于当前账号；使用 Workers Builds 时不要在 Dashboard 重复添加同名绑定。
 
 **添加 Token 时提示 Cloudflare: Invalid request headers [6003]？**
 Token 无效或复制错了，重新在 Cloudflare 创建 API Token。
 
 **KV 写不进去 / 报错 500？**
 检查 Worker 是否有 KV 绑定，以及 KV namespace 是否在同一账号下。
+
+## Cloudflare Workers Builds 常见报错
+
+- **KV namespace ID 无效 / binding 冲突**：检查 `worker/wrangler.toml` 的 `binding` 和 `id`；`id` 必须是当前 Cloudflare 账号下、与 Worker 同账号的 KV namespace。不要在 Dashboard 再添加同名 `CFDNS_KV` 绑定。
+- **找不到 package.json / wrangler.toml**：Workers Builds 的 **Root directory** 必须填 `worker`。
+- **Build command**：`npm ci`；**Deploy command**：`npx wrangler deploy`。
+- **Node.js 版本**：Wrangler 4 需要 Node.js >= 22.19；Cloudflare Workers Builds 当前默认 Node.js 24 可直接使用。
+- 本仓库的 `package-lock.json` 已改用官方 `registry.npmjs.org` 地址，避免云端构建访问国内镜像失败。
