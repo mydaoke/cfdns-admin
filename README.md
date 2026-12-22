@@ -15,6 +15,15 @@
 - **中英文切换**：中文 / English，接口错误消息也会按当前语言返回
 - **安全**：密码哈希、会话登录、CSRF 校验；隐藏配置文件带 PHP 退出保护
 
+## Cloudflare Workers 版
+
+仓库里的 [`worker/`](worker/) 目录提供了 **Cloudflare Workers 原生版本**，不需要 PHP 服务器：
+
+- 单文件 `worker/worker.js`，页面 + API 全部在内
+- 配置与多账号 Token 存储在 Cloudflare KV（绑定变量名 `CFDNS_KV`）
+- 支持同样的多账号管理、DNS 记录管理、手机端界面、中英文切换
+- 部署步骤见 [worker/README.md](worker/README.md)（控制台粘贴或 Wrangler 两种方式）
+
 ## 环境要求
 
 - PHP **8.1+**（使用 `never` 返回类型等特性；已在 PHP 8.5 测试）
@@ -73,6 +82,10 @@ chmod 600 /var/www/html/.cfdns-config.php
 ```text
 cfdns.php              单文件应用（前端 + 后端 + 样式全部内联）
 .cfdns-config.php      运行时生成，保存密码哈希和账号 Token（不要提交到仓库）
+worker/                Cloudflare Workers 版本
+  worker.js            Worker 单文件（页面 + API）
+  wrangler.toml        Wrangler 配置
+  README.md            Workers 部署步骤
 LICENSE                MIT License
 ```
 
