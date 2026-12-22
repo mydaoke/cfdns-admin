@@ -7,6 +7,47 @@
 - 支持多账号 Token、中英文界面、手机端、多账号切换、DNS 记录管理
 - 首次打开设置管理密码；之后所有配置保存在你账号的 KV 里
 
+## 方式零：通过 GitHub 仓库连接自动部署（Workers Builds，推荐）
+
+设置好后，每次 push 到 `main`，Cloudflare 会自动重新构建并部署 Worker。
+
+### 1. 先创建 KV 命名空间并拿到 ID
+
+Cloudflare 控制台 → **Storage & Databases → KV → Create namespace**，例如命名 `cfdns-admin-kv`。
+
+创建后在列表里复制该命名空间的 **ID**（32 位左右的一串字符，不是名字）。
+
+### 2. 把 KV ID 写进仓库的 wrangler.toml
+
+在 GitHub 打开仓库里的 `worker/wrangler.toml`，点击右上角铅笔编辑，把：
+
+```toml
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+```
+
+换成刚才复制的 KV ID，然后 **Commit changes** 到 `main` 分支。
+
+### 3. 在 Cloudflare 连接 GitHub 仓库
+
+Cloudflare 控制台 → **Workers & Pages → Create → Workers → Connect to Git**（有的界面叫 **Import a repository**）：
+
+- 授权/连接 GitHub，选择仓库：`mydaoke/cfdns-admin`
+- Project name：`cfdns-admin`
+- Production branch：`main`
+- **Root directory**：`worker`（关键，必须填 `worker`）
+- Build command：`npm ci`（没有 package-lock 时填 `npm install`）
+- Deploy command：`npx wrangler deploy`
+
+点 **Deploy** 开始首次构建。
+
+### 4. 验证
+
+- 构建完成后打开分配的 `https://cfdns-admin.<你的子域>.workers.dev`
+- 首次访问设置管理密码，添加 Cloudflare API Token
+- 到 Worker → Settings → Bindings 确认已有 **KV namespace**，变量名为 `CFDNS_KV`
+
+之后修改仓库代码（例如 `worker/worker.js`），push 到 `main`，Cloudflare 会自动部署新版本。
+
 ## 方式一：Cloudflare 控制台部署（不用命令行）
 
 ### 1. 创建 KV 命名空间
@@ -45,6 +86,7 @@ https://cfdns-admin.<你的子域>.workers.dev
 
 ```bash
 cd worker
+npm install
 npm install -g wrangler     # 或者直接用 npx wrangler
 wrangler login
 wrangler kv namespace create CFDNS_KV
