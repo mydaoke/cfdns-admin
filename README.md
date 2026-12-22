@@ -76,7 +76,7 @@ cd fnos
 |---|---|
 | appname | `CFDNSAdmin` |
 | 显示名 | CFDNS Admin |
-| 版本 | `1.0.0` |
+| 版本 | `1.0.1` |
 | 端口 | `18128` |
 | 运行时依赖 | `nodejs_v22` |
 | 平台 | `all`（x86 / ARM64） |

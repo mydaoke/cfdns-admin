@@ -4,6 +4,7 @@
 在复制 ../worker/worker.js 为 app/worker.mjs 之后执行。
 """
 import json
+import base64
 import pathlib
 import re
 import sys
@@ -44,6 +45,14 @@ def main() -> None:
         head = head.replace(
             '<meta name="viewport" content="width=device-width, initial-scale=1">',
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="theme-color" content="#0b1120">',
+            1,
+        )
+    # 浏览器本地访问时的标签页图标
+    if 'rel="icon"' not in head:
+        icon_b64 = base64.b64encode((BASE / "app" / "ui" / "images" / "icon_64.png").read_bytes()).decode("ascii")
+        head = head.replace(
+            "</head>",
+            '<link rel="icon" type="image/png" href="data:image/png;base64,' + icon_b64 + '">\n</head>',
             1,
         )
 

@@ -1,5 +1,5 @@
 appname=CFDNSAdmin
-version=1.0.0
+version=1.0.1
 display_name=CFDNS Admin
 desc=Cloudflare DNS 管理后台：多账号 Token、手机优先、跟随系统主题并可手动切换。
 source=thirdparty
@@ -17,4 +17,4 @@ service_port=18128
 checkport=true
 ctl_stop=true
 disable_authorization_path=true
-changelog=1.0.0 首个 GitHub Actions 云编译版本：支持 x86/ARM64；Cloudflare 多账号 Token 与 DNS 记录管理；纯中文界面；跟随系统主题并支持手动切换；GitHub 仓库链接；安装免责声明；卸载可选保留数据或完全卸载。
+changelog=1.0.1 修复 64x64 应用图标缺少云朵导致桌面/应用列表图标异常的问题；为网页补充 favicon 图标。
