@@ -1,5 +1,5 @@
 appname=CFDNSAdmin
-version=1.1.0
+version=1.2.1
 display_name=CFDNS Admin
 desc=Cloudflare DNS 管理后台：多账号 Token、手机优先、中英文界面。
 source=thirdparty
@@ -16,4 +16,4 @@ service_port=18128
 checkport=true
 ctl_stop=true
 disable_authorization_path=true
-changelog=1.1.0 首个版本：支持多账号 Cloudflare DNS 管理、手机端、中英文。
+changelog=1.2.1 修复首次登录/密码界面语言按钮与标题重叠的问题；登录界面补充语言切换按钮。
