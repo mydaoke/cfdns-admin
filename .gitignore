@@ -1,0 +1,5 @@
+.cfdns-config.php
+.cfdns-config*
+*.bak
+.DS_Store
+Thumbs.db
