@@ -838,6 +838,7 @@ $initial = [
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1120">
 <title>Cloudflare DNS 管理</title>
 <style>
 :root{
@@ -1086,16 +1087,219 @@ select{appearance:none;-webkit-appearance:none;
 .account-item-actions .btn{min-height:34px;padding:5px 10px}
 .account-empty{padding:16px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--border2);border-radius:12px}
 
-.auth-card{position:relative}
-.auth-card .lang-toggle{position:absolute;top:14px;right:14px;min-height:32px;padding:4px 10px;font-size:12px;border-radius:999px;z-index:2}
+.auth-card .auth-top{display:flex;justify-content:flex-end;margin:-4px -4px 2px 0}
+.auth-card .lang-toggle{position:static;min-height:32px;padding:4px 10px;font-size:12px;border-radius:999px}
+
+/* 主题切换按钮（跟随系统 / 浅色 / 深色） */
+.btn.theme-toggle{
+  width:38px;min-width:38px;min-height:38px;padding:0;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.btn.theme-toggle svg{width:18px;height:18px;display:block}
+.auth-card .auth-top{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:-4px -4px 2px 0}
+.auth-card .theme-toggle{width:32px;min-width:32px;min-height:32px;height:32px}
+.auth-card .theme-toggle svg{width:16px;height:16px}
+@media (max-width:640px){
+  .top-actions .btn.theme-toggle{width:36px;min-width:36px;min-height:36px;padding:0}
+}
+
+/* 浅色主题 */
+html[data-theme="light"] {
+  --bg: #f3f6fb;
+  --card: #ffffff;
+  --card2: #f1f5fb;
+  --border: rgba(15, 23, 42, .12);
+  --border2: rgba(15, 23, 42, .22);
+  --text: #162033;
+  --muted: #64748b;
+  --accent: #ea7108;
+  --accent2: #f59e0b;
+  --green: #16a34a;
+  --danger: #dc2626;
+}
+html[data-theme="light"] body {
+  color: var(--text);
+  background:
+    radial-gradient(700px 420px at 85% -10%, rgba(246, 130, 31, .12), transparent 60%),
+    radial-gradient(700px 420px at 0% 10%, rgba(59, 130, 246, .10), transparent 55%),
+    var(--bg);
+}
+html[data-theme="light"] a { color: #c2410c; }
+html[data-theme="light"] .topbar {
+  background: linear-gradient(180deg, rgba(243, 246, 251, .97) 72%, rgba(243, 246, 251, 0));
+}
+html[data-theme="light"] .card,
+html[data-theme="light"] .auth-card,
+html[data-theme="light"] .rec-card {
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .06);
+}
+html[data-theme="light"] .btn {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #162033;
+}
+html[data-theme="light"] .btn:hover { background: #f1f5f9; }
+html[data-theme="light"] .btn-primary {
+  color: #1a1205;
+  background: linear-gradient(135deg, #f6821f, #fb923c);
+  border-color: transparent;
+}
+html[data-theme="light"] .btn-primary:hover { background: linear-gradient(135deg, #f6821f, #fb923c); }
+html[data-theme="light"] .btn-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+html[data-theme="light"] .btn-danger:hover { background: #fee2e2; }
+html[data-theme="light"] label { color: #475569; }
+html[data-theme="light"] input[type=text],
+html[data-theme="light"] input[type=password],
+html[data-theme="light"] input[type=number],
+html[data-theme="light"] select,
+html[data-theme="light"] textarea {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #162033;
+}
+html[data-theme="light"] input:focus,
+html[data-theme="light"] select:focus,
+html[data-theme="light"] textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(246, 130, 31, .16);
+}
+html[data-theme="light"] .rec-content {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, .08);
+  color: #334155;
+}
+html[data-theme="light"] .type-badge {
+  color: #c2410c;
+  background: rgba(246, 130, 31, .12);
+  border-color: rgba(246, 130, 31, .28);
+}
+html[data-theme="light"] .pill {
+  background: #ffffff;
+  border-color: var(--border2);
+  color: #334155;
+}
+html[data-theme="light"] .pill.on {
+  color: #c2410c;
+  background: rgba(246, 130, 31, .13);
+  border-color: rgba(246, 130, 31, .45);
+}
+html[data-theme="light"] .meta-chip { background: #f1f5f9; color: #64748b; }
+html[data-theme="light"] .active-badge {
+  color: #c2410c;
+  background: rgba(246, 130, 31, .12);
+  border-color: rgba(246, 130, 31, .35);
+}
+html[data-theme="light"] .section-title { color: #475569; }
+html[data-theme="light"] .banner {
+  color: #9a3412;
+  background: #fff7ed;
+  border-color: #fed7aa;
+}
+html[data-theme="light"] .form-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+html[data-theme="light"] .modal { background: rgba(15, 23, 42, .38); }
+html[data-theme="light"] .modal-card {
+  background: #ffffff;
+  border-color: var(--border2);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, .22);
+}
+html[data-theme="light"] .icon-x:hover { color: #162033; background: #f1f5f9; }
+html[data-theme="light"] .toast {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #162033;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, .18);
+}
+html[data-theme="light"] .toast.bad {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+html[data-theme="light"] .account-item { background: #f8fafc; }
+html[data-theme="light"] .account-empty { border-color: var(--border2); }
+html[data-theme="light"] .pager { color: #64748b; }
+html[data-theme="light"] .list-head { color: #64748b; }
+
 </style>
+<script>
+(function () {
+  'use strict';
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  var hostTheme = null;
+  var mode = 'auto';
+  var ICONS = {
+    auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
+    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41"/></svg>',
+    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+  };
+  try {
+    var saved = localStorage.getItem('cfdns_theme');
+    if (saved === 'auto' || saved === 'light' || saved === 'dark') mode = saved;
+  } catch (e) {}
+  function systemTheme() {
+    if (hostTheme === 'light' || hostTheme === 'dark') return hostTheme;
+    return (mq && mq.matches) ? 'light' : 'dark';
+  }
+  function effectiveTheme() { return mode === 'auto' ? systemTheme() : mode; }
+  function apply() {
+    var theme = effectiveTheme();
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f7fb' : '#0b1120');
+    var buttons = document.querySelectorAll('.theme-toggle');
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].innerHTML = ICONS[mode];
+      buttons[i].setAttribute('data-mode', mode);
+    }
+  }
+  function setMode(next) {
+    mode = (next === 'light' || next === 'dark' || next === 'auto') ? next : 'auto';
+    try { localStorage.setItem('cfdns_theme', mode); } catch (e) {}
+    apply();
+    return mode;
+  }
+  function cycle() {
+    return setMode(mode === 'auto' ? 'light' : (mode === 'light' ? 'dark' : 'auto'));
+  }
+  function setHostTheme(theme) {
+    if (theme === 'light' || theme === 'dark') {
+      hostTheme = theme;
+      apply();
+    }
+  }
+  window.__cfdnsTheme = {
+    getMode: function () { return mode; },
+    getTheme: effectiveTheme,
+    getSystemTheme: systemTheme,
+    setMode: setMode,
+    cycle: cycle,
+    setHostTheme: setHostTheme,
+    apply: apply
+  };
+  if (mq) {
+    var onChange = function () { apply(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange);
+    else if (mq.addListener) mq.addListener(onChange);
+  }
+  document.addEventListener('DOMContentLoaded', apply);
+  apply();
+})();
+</script>
 </head>
 <body>
 <div id="toast" class="toast" hidden></div>
 
 <section id="view-setup" class="auth-wrap" hidden>
   <div class="auth-card">
-    <button type="button" class="btn btn-sm lang-toggle auth-lang">EN</button>
+    <div class="auth-top"><button type="button" class="btn btn-sm theme-toggle" aria-label="主题切换" title="主题切换"></button><button type="button" class="btn btn-sm lang-toggle auth-lang">EN</button></div>
     <div class="brand">
       <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .9-8.9A6.5 6.5 0 0 0 6 9.5 4.75 4.75 0 0 0 6.5 19h11z"/></svg></div>
       <h1>Cloudflare DNS</h1>
@@ -1114,6 +1318,7 @@ select{appearance:none;-webkit-appearance:none;
 
 <section id="view-login" class="auth-wrap" hidden>
   <div class="auth-card">
+    <div class="auth-top"><button type="button" class="btn btn-sm theme-toggle" aria-label="主题切换" title="主题切换"></button><button type="button" class="btn btn-sm lang-toggle auth-lang">EN</button></div>
     <div class="brand">
       <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .9-8.9A6.5 6.5 0 0 0 6 9.5 4.75 4.75 0 0 0 6.5 19h11z"/></svg></div>
       <h1>Cloudflare DNS</h1>
@@ -1135,6 +1340,7 @@ select{appearance:none;-webkit-appearance:none;
       <h1>Cloudflare DNS</h1>
     </div>
     <div class="top-actions">
+      <button type="button" class="btn theme-toggle" id="theme-toggle-top" aria-label="主题切换" title="主题切换"></button>
       <button class="btn" id="lang-toggle-top" type="button">EN</button>
       <button class="btn" id="btn-settings" data-i18n="settingsBtn">设置</button>
       <button class="btn" id="btn-logout" data-i18n="logoutBtn">退出</button>
@@ -1383,6 +1589,11 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
       fillAccountName: '请填写账号名称',
       fillToken: '请填写 API Token',
       langTitle: '切换语言',
+      themeAuto: '跟随系统',
+      themeLight: '浅色',
+      themeDark: '深色',
+      themeLabel: '主题：{mode}（点击切换）',
+      themeToast: '主题：{mode}',
       mxPriorityRequired: 'MX 记录需要填写优先级',
       proxyToggleTitle: '点击切换代理状态',
       apiBadResponse: '服务器返回格式异常（HTTP {status}）',
@@ -1491,6 +1702,11 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
       fillAccountName: 'Please enter an account name',
       fillToken: 'Please enter an API Token',
       langTitle: 'Switch language',
+      themeAuto: 'Follow system',
+      themeLight: 'Light',
+      themeDark: 'Dark',
+      themeLabel: 'Theme: {mode} (click to switch)',
+      themeToast: 'Theme: {mode}',
       mxPriorityRequired: 'MX records require a priority',
       proxyToggleTitle: 'Click to toggle proxy status',
       apiBadResponse: 'Unexpected server response (HTTP {status})',
@@ -2161,6 +2377,19 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
 
   /* ---------- 多语言应用 ---------- */
 
+  function themeModeName(mode) {
+    return mode === 'light' ? T('themeLight') : (mode === 'dark' ? T('themeDark') : T('themeAuto'));
+  }
+  function updateThemeButtons() {
+    if (!window.__cfdnsTheme) return;
+    var mode = window.__cfdnsTheme.getMode();
+    var label = T('themeLabel', { mode: themeModeName(mode) });
+    document.querySelectorAll('.theme-toggle').forEach(function (btn) {
+      btn.title = label;
+      btn.setAttribute('aria-label', label);
+    });
+  }
+
   function applyLang() {
     document.documentElement.lang = (lang === 'en') ? 'en' : 'zh-CN';
     document.title = T('docTitle');
@@ -2187,6 +2416,10 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
       el.textContent = nextLabel;
       el.title = T('langTitle');
     });
+    if (window.__cfdnsTheme) {
+      window.__cfdnsTheme.apply();
+      updateThemeButtons();
+    }
     if (state.accounts.length || $('account-select')) {
       renderAccountSelect();
       renderAccounts();
@@ -2216,6 +2449,14 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
   document.querySelectorAll('.auth-lang').forEach(function (btn) {
     btn.addEventListener('click', function () {
       setLang(lang === 'zh' ? 'en' : 'zh');
+    });
+  });
+  document.querySelectorAll('.theme-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (!window.__cfdnsTheme) return;
+      var mode = window.__cfdnsTheme.cycle();
+      updateThemeButtons();
+      toast(T('themeToast', { mode: themeModeName(mode) }));
     });
   });
 
