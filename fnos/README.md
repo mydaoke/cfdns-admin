@@ -4,7 +4,13 @@
 
 - 页面与 API 复用 `worker/worker.js`（打包时复制为 `app/worker.mjs`）
 - 配置保存在 fnOS 应用运行数据目录（`TRIM_PKGVAR/config.json`，权限 600）
-- 支持多账号 Cloudflare API Token、DNS 记录管理、移动端、中英文切换
+- 支持多账号 Cloudflare API Token、DNS 记录管理、移动端
+- 飞牛版固定中文界面（隐藏语言切换按钮）
+- 跟随系统浅色 / 深色主题（内置飞牛官方 JS SDK `@trimjs/web-app`），并支持手动切换（跟随系统 → 浅色 → 深色）
+- 顶栏和登录页带有「我的 GitHub 仓库」链接（带 GitHub 图标）
+- 安装向导显示免责声明，必须勾选同意后才能安装
+- 卸载向导提供「保留数据」或「完全卸载（删除密码与账号 Token）」选项
+- `platform=all`：x86 与 ARM64 设备均可安装（纯 JS，无原生二进制）
 - 只使用 Node.js 内置模块，无需 `npm install` 第三方依赖
 - 不需要文件授权，manifest 中已设置 `disable_authorization_path=true`
 
@@ -16,6 +22,8 @@
 | 显示名 | CFDNS Admin |
 | 端口 | `18128` |
 | 运行时依赖 | `nodejs_v22` |
+| 平台 | `all`（x86 / ARM64） |
+| `micro_app` | `true`（启用飞牛 JS SDK） |
 | 运行身份 | 专用包用户（`run-as: package`） |
 | 最低系统版本 | `1.2.0` |
 
@@ -29,6 +37,7 @@ fnos/
 ├── app/
 │   ├── server.mjs         Node.js HTTP 服务（内置模块）
 │   ├── worker.mjs         页面 + API（来自 worker/worker.js）
+│   ├── sdk.js             飞牛 JS SDK（@trimjs/web-app 0.7.0，用于读取主题）
 │   └── ui/
 │       ├── config         桌面入口配置
 │       └── images/        入口图标 icon_64.png / icon_256.png
@@ -41,9 +50,31 @@ fnos/
 ├── config/
 │   ├── privilege          运行权限
 │   └── resource           资源声明（空）
-├── wizard/                安装/配置向导（当前无）
+├── wizard/                安装/卸载向导
+│   ├── install            安装免责声明 + 同意勾选
+│   └── uninstall          卸载：保留数据 / 完全卸载
+├── overrides.css          飞牛版样式：浅色主题、GitHub 图标链接、隐藏语言按钮
+├── overrides_head.html    主题跟随脚本 + SDK 初始化 + GitHub 链接打开逻辑
+├── apply_fnos_patch.py    构建时给 worker.mjs 注入飞牛补丁（build.sh 自动调用）
 └── build.sh               同步 worker 并执行 fnpack build --nosign
 ```
+
+## 从 Releases 获取
+
+GitHub Actions 会在推送 `v*` 标签时自动编译应用包，并上传到 Release 附件：
+
+1. 打开 [Releases](https://github.com/mydaoke/cfdns-admin/releases/latest)
+2. 下载 `CFDNSAdmin.fpk`
+3. 按下方「安装到 fnOS」步骤安装
+
+版本号从 `1.0.0` 开始，规则：`fnos/manifest` 的 `version` 必须与标签名（去掉 `v`）一致。
+
+工作流位于 `.github/workflows/build-fnos.yml`：
+
+- 安装官方 `fnpack`
+- 执行 `fnos/build.sh`（自动从 `worker/worker.js` 生成补丁版 `app/worker.mjs`）
+- 上传构建产物并发布 GitHub Release
+- 可选签名：在仓库 Secrets 配置 `FNPACK_KEY`、`FNPACK_CERT`（base64）；未配置时生成未签名本地测试包
 
 ## 构建 `.fpk`（本地测试）
 
@@ -63,10 +94,11 @@ cd fnos
 ./build.sh
 # 等价于：
 # cp ../worker/worker.js app/worker.mjs
+# python3 apply_fnos_patch.py
 # fnpack build --nosign
 ```
 
-生成 `CFDNSAdmin.fpk`（未签名，仅用于本地安装测试，不能上架）。
+生成 `CFDNSAdmin.fpk`（默认未签名，仅用于本地安装测试，不能上架）。设置 `FNPACK_SIGN=1` 且已导入 fnpack 开发者证书时执行签名打包。
 
 ## 安装到 fnOS
 
@@ -90,6 +122,11 @@ http://<fnOS IP>:18128/
 - 运行日志：`$TRIM_PKGVAR/app.log`
 - 启停由 fnOS 生命周期脚本 `cmd/main` 管理；应用中心可以启动、停止、查看状态
 - 修改管理密码或登录后 Cookie 自动适配 HTTP（fnOS 局域网访问不需要 HTTPS）；若通过反向代理 HTTPS，会按 `X-Forwarded-Proto` 自动加 Secure
+- 系统主题：在飞牛 Web 宿主中通过 SDK `getPlatformConfig()` 读取并监听 `$on('os/theme')`；在移动端 App / 独立浏览器中按 `prefers-color-scheme` 跟随，并切回前台时重新读取
+- 手动主题：顶栏和登录/初始化页的主题按钮循环切换「跟随系统 → 浅色 → 深色」，选择保存在浏览器本地 `localStorage`（`cfdns_theme`）；选回「跟随系统」后继续响应系统主题变化
+- 外部链接：点击 GitHub 图标通过宿主 `openURL` 打开系统浏览器，失败时回退新窗口
+- 安装校验：`cmd/install_init` 会检查 `wizard_agree_disclaimer`，未同意则阻止安装
+- 卸载处理：`wizard/uninstall` 的 `wizard_uninstall_mode=keep` 保留 `config.json`；`purge` 删除配置、Token、日志和 PID 文件
 
 ## 上架 fnOS 应用中心
 

@@ -1,3 +1,13 @@
 #!/bin/bash
-rm -f "$TRIM_PKGVAR/app.pid"
+# 卸载回调：根据卸载向导选择保留数据或完全清理
+rm -f "$TRIM_PKGVAR/app.pid" 2>/dev/null || true
+
+mode="${wizard_uninstall_mode:-keep}"
+if [ "$mode" = "purge" ]; then
+  if [ -n "${TRIM_PKGVAR:-}" ] && [ -d "$TRIM_PKGVAR" ]; then
+    rm -f "$TRIM_PKGVAR/config.json" "$TRIM_PKGVAR/config.json."*.tmp \
+      "$TRIM_PKGVAR/app.log" "$TRIM_PKGVAR/app.pid" 2>/dev/null || true
+    rmdir "$TRIM_PKGVAR" 2>/dev/null || true
+  fi
+fi
 exit 0

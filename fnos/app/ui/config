@@ -10,7 +10,7 @@
       "allUsers": true,
       "feature": {
         "app": {
-          "navigationStyle": "custom",
+          "navigationStyle": "default",
           "navigationBarTextStyle": "white",
           "navigationBarBackgroundColor": "0b1120",
           "statusBarStyle": "default",

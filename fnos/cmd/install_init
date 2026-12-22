@@ -1,2 +1,18 @@
 #!/bin/bash
-exit 0
+# 安装前校验：必须同意免责声明
+agreed="${wizard_agree_disclaimer:-}"
+case "$agreed" in
+  ""|"false"|"0"|"[]"|"no")
+    echo "请先阅读并同意免责声明后再安装本应用。" > "$TRIM_TEMP_LOGFILE"
+    exit 1
+    ;;
+esac
+case "$agreed" in
+  *agree*|"1"|"true"|"True"|"on")
+    exit 0
+    ;;
+  *)
+    echo "请勾选同意免责声明后再安装本应用。" > "$TRIM_TEMP_LOGFILE"
+    exit 1
+    ;;
+esac

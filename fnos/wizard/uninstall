@@ -1,0 +1,33 @@
+[
+  {
+    "stepTitle": "卸载选项",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "请选择卸载时如何处理应用数据：\n· 保留数据：重新安装后仍可继续使用原有管理密码和保存的 Cloudflare API Token。\n· 完全卸载：删除管理密码、所有 Cloudflare 账号 Token 和运行日志，无法恢复。"
+      },
+      {
+        "type": "radio",
+        "field": "wizard_uninstall_mode",
+        "label": "数据处理方式",
+        "initValue": "keep",
+        "options": [
+          {
+            "label": "保留数据（重新安装后继续使用）",
+            "value": "keep"
+          },
+          {
+            "label": "完全卸载（删除配置、密码和所有账号 Token）",
+            "value": "purge"
+          }
+        ],
+        "rules": [
+          {
+            "required": true,
+            "message": "请选择卸载时如何处理应用数据"
+          }
+        ]
+      }
+    ]
+  }
+]

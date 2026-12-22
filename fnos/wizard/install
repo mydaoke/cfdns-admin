@@ -1,0 +1,28 @@
+[
+  {
+    "stepTitle": "安装前请阅读免责声明",
+    "items": [
+      {
+        "type": "tips",
+        "helpText": "CFDNS Admin 是第三方开源 Cloudflare DNS 管理工具，与 Cloudflare, Inc. 及飞牛 fnOS 官方无关联。\n\n使用本应用即表示您理解并同意：\n1. 本应用仅调用 Cloudflare 官方 API，帮助您管理自己的域名和 DNS 记录；您需要自行准备并妥善保管 Cloudflare API Token。\n2. 因 DNS 记录配置错误、API Token 泄露、Cloudflare 服务变更或用户误操作造成的任何损失，由使用者自行承担，开发者不承担任何责任。\n3. 管理密码、API Token 等配置只保存在本机应用数据目录中，请勿在公共设备上保存敏感 Token。\n4. 本应用按“现状”提供，不提供任何明示或暗示的担保；请在使用前自行评估风险。\n\n如不同意，请不要安装本应用。"
+      },
+      {
+        "type": "checkbox",
+        "field": "wizard_agree_disclaimer",
+        "label": "同意安装",
+        "options": [
+          {
+            "label": "同意（我已阅读并同意以上免责声明）",
+            "value": "agree"
+          }
+        ],
+        "rules": [
+          {
+            "required": true,
+            "message": "请先勾选同意免责声明后再继续安装"
+          }
+        ]
+      }
+    ]
+  }
+]

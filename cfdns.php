@@ -1086,8 +1086,8 @@ select{appearance:none;-webkit-appearance:none;
 .account-item-actions .btn{min-height:34px;padding:5px 10px}
 .account-empty{padding:16px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--border2);border-radius:12px}
 
-.auth-card .auth-top{display:flex;justify-content:flex-end;margin:-4px -4px 2px 0}
-.auth-card .lang-toggle{position:static;min-height:32px;padding:4px 10px;font-size:12px;border-radius:999px}
+.auth-card{position:relative}
+.auth-card .lang-toggle{position:absolute;top:14px;right:14px;min-height:32px;padding:4px 10px;font-size:12px;border-radius:999px;z-index:2}
 </style>
 </head>
 <body>
@@ -1095,7 +1095,7 @@ select{appearance:none;-webkit-appearance:none;
 
 <section id="view-setup" class="auth-wrap" hidden>
   <div class="auth-card">
-    <div class="auth-top"><button type="button" class="btn btn-sm lang-toggle auth-lang">EN</button></div>
+    <button type="button" class="btn btn-sm lang-toggle auth-lang">EN</button>
     <div class="brand">
       <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .9-8.9A6.5 6.5 0 0 0 6 9.5 4.75 4.75 0 0 0 6.5 19h11z"/></svg></div>
       <h1>Cloudflare DNS</h1>
@@ -1114,7 +1114,6 @@ select{appearance:none;-webkit-appearance:none;
 
 <section id="view-login" class="auth-wrap" hidden>
   <div class="auth-card">
-    <div class="auth-top"><button type="button" class="btn btn-sm lang-toggle auth-lang">EN</button></div>
     <div class="brand">
       <div class="brand-logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 0 0 .9-8.9A6.5 6.5 0 0 0 6 9.5 4.75 4.75 0 0 0 6.5 19h11z"/></svg></div>
       <h1>Cloudflare DNS</h1>

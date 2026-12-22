@@ -7,5 +7,4 @@ compatibility_date = "2026-12-22"
 # 或命令：npx wrangler kv namespace create CFDNS_KV
 [[kv_namespaces]]
 binding = "CFDNS_KV"
-# 填写自己的ID
-id = "325604f8d7944aefad06e8ff117dbc51"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

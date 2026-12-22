@@ -1,8 +1,10 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import worker from './worker.mjs';
 
+const APP_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = process.env.TRIM_PKGVAR || path.join(process.cwd(), 'data');
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
 const PORT = parseInt(process.env.TRIM_SERVICE_PORT || '18128', 10) || 18128;
@@ -34,6 +36,21 @@ const kv = {
 const server = http.createServer(async function (req, res) {
   try {
     const method = (req.method || 'GET').toUpperCase();
+    const reqPath = (req.url || '/').split('?')[0];
+    if ((method === 'GET' || method === 'HEAD') && reqPath.endsWith('/sdk.js')) {
+      try {
+        const js = await fs.readFile(path.join(APP_DIR, 'sdk.js'));
+        res.writeHead(200, {
+          'Content-Type': 'text/javascript; charset=utf-8',
+          'Cache-Control': 'public, max-age=86400',
+        });
+        res.end(method === 'HEAD' ? undefined : js);
+      } catch (e) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not Found');
+      }
+      return;
+    }
     const chunks = [];
     let size = 0;
     if (method !== 'GET' && method !== 'HEAD') {

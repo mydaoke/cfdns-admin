@@ -1,0 +1,98 @@
+name: Build fnOS App
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install fnpack
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 3 \
+            -o /usr/local/bin/fnpack \
+            https://static2.fnnas.com/fnpack/fnpack-1.3.4-linux-amd64
+          chmod +x /usr/local/bin/fnpack
+          fnpack --help | head -n 2
+
+      - name: Check manifest version matches tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^version[[:space:]]*=[[:space:]]*//p' fnos/manifest | head -n 1 | tr -d '[:space:]')"
+          tag="${GITHUB_REF_NAME#v}"
+          echo "manifest version: $version; tag: $tag"
+          if [ "$version" != "$tag" ]; then
+            echo "::error::fnos/manifest version ($version) != tag ($tag)"
+            exit 1
+          fi
+
+      - name: Build fnOS package
+        env:
+          FNPACK_KEY: ${{ secrets.FNPACK_KEY }}
+          FNPACK_CERT: ${{ secrets.FNPACK_CERT }}
+        run: |
+          set -euo pipefail
+          cd fnos
+          if [ -n "${FNPACK_KEY:-}" ] && [ -n "${FNPACK_CERT:-}" ]; then
+            printf '%s' "$FNPACK_KEY" | base64 -d > "$RUNNER_TEMP/developer.key"
+            printf '%s' "$FNPACK_CERT" | base64 -d > "$RUNNER_TEMP/developer.crt"
+            fnpack cert import -key "$RUNNER_TEMP/developer.key" -crt "$RUNNER_TEMP/developer.crt"
+            FNPACK_SIGN=1 ./build.sh
+            echo "Package signed with FNPACK_KEY/FNPACK_CERT secrets."
+          else
+            ./build.sh
+            echo "No signing secrets configured; built unsigned local-test package."
+          fi
+          ls -lh CFDNSAdmin.fpk
+          echo "manifest version: $(sed -n 's/^version[[:space:]]*=[[:space:]]*//p' manifest | head -n 1 | tr -d '[:space:]')"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CFDNSAdmin-fpk
+          path: fnos/CFDNSAdmin.fpk
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          changelog="$(sed -n 's/^changelog[[:space:]]*=[[:space:]]*//p' fnos/manifest | head -n 1)"
+          notes_file="$(mktemp)"
+          {
+            echo "## CFDNS Admin · 飞牛 fnOS 应用 ${tag}"
+            echo
+            echo "**更新说明**：${changelog}"
+            echo
+            echo "### 安装"
+            echo "下载 \`CFDNSAdmin.fpk\`，在飞牛 fnOS 应用中心选择安装本地应用；如提示缺少依赖，请先安装 Node.js v22 运行时（\`nodejs_v22\`）。安装完成后在桌面打开 **CFDNS Admin**，首次打开设置管理密码。"
+            echo
+            echo "### 说明"
+            echo "- 支持 x86 与 ARM64（\`platform=all\`），本地 Node.js 运行，不依赖 PHP 或 Cloudflare Workers"
+            echo "- 支持多账号 Cloudflare API Token、DNS 记录管理、纯中文界面、跟随系统主题与手动切换"
+            echo "- 数据仅保存在本机应用数据目录；卸载时可选择保留数据或完全卸载"
+            echo "- 本 Release 由 GitHub Actions 使用官方 \`fnpack\` 自动构建；未配置签名 Secrets 时为未签名本地测试包"
+            echo
+            echo "详细说明见 [README](https://github.com/${GITHUB_REPOSITORY}/blob/main/README.md) 与 [fnos/README.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/fnos/README.md)。"
+          } > "$notes_file"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" fnos/CFDNSAdmin.fpk --clobber
+          else
+            gh release create "$tag" fnos/CFDNSAdmin.fpk \
+              --title "CFDNS Admin ${tag} · fnOS 应用" \
+              --notes-file "$notes_file" \
+              --latest
+          fi

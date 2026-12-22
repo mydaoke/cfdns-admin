@@ -1,135 +1,108 @@
-# CFDNS Admin
+# CFDNS Admin · 飞牛 fnOS 应用
 
-**单文件 PHP Cloudflare DNS 管理后台** —— 多账号 Token 管理 · 手机优先 · 中英文双语 · 零依赖部署
+[![Build fnOS App](https://github.com/mydaoke/cfdns-admin/actions/workflows/build-fnos.yml/badge.svg)](https://github.com/mydaoke/cfdns-admin/actions/workflows/build-fnos.yml)
 
-> 非 Cloudflare 官方项目，只是调用 Cloudflare API v4 的自托管管理面板。
+**面向飞牛 fnOS 的 Cloudflare DNS 管理后台**：本地 Node.js 运行、不需要 PHP 或自己的外网服务器；支持多账号 API Token、DNS 记录管理、手机端、纯中文界面、跟随系统主题和手动主题切换。
+
+> 非 Cloudflare 官方项目，只是调用 Cloudflare API v4 的第三方开源自托管工具。
 
 ## 功能
 
-- **单文件**：只有 `cfdns.php`，复制到 PHP 网站目录即可运行
-- **多账号 Token 管理**：保存多个 Cloudflare 账号/Token，随时切换、编辑、删除；Token 脱敏显示，仅保存在服务器
-- **域名与 DNS 记录**：拉取账号全部域名，记录分页/按类型筛选
-- **记录管理**：新增、编辑、删除，支持 `A / AAAA / CNAME / TXT / MX / NS / PTR / SRV / CAA`
-- **代理开关**：`A / AAAA / CNAME` 一键切换橙云（已代理）/ 仅 DNS
-- **移动端适配**：记录卡片、底部弹窗、大按钮，手机好操作
-- **中英文切换**：中文 / English，接口错误消息也会按当前语言返回
-- **安全**：密码哈希、会话登录、CSRF 校验；隐藏配置文件带 PHP 退出保护
+- **多账号 Cloudflare API Token**：添加、编辑、切换、删除多个账号；Token 脱敏显示，仅保存在本机应用数据目录
+- **域名与 DNS 记录**：查看账号下域名，记录分页/按类型筛选，新增/编辑/删除
+- **记录类型**：`A / AAAA / CNAME / TXT / MX / NS / PTR / SRV / CAA`
+- **代理与 TTL**：代理开关、TTL、MX 优先级等
+- **移动端适配**：卡片列表、底部弹窗、大按钮，飞牛 App 内嵌页面可用
+- **纯中文界面**：飞牛应用版固定中文，不显示英文切换
+- **主题**：默认跟随系统浅色/深色主题（飞牛官方 JS SDK），顶栏和登录/初始化页主题按钮可手动循环切换「跟随系统 → 浅色 → 深色」
+- **GitHub 仓库链接**：顶栏和登录/初始化页带 GitHub 图标的仓库入口
+- **安装免责声明**：安装时展示免责声明，必须勾选同意后才能安装
+- **卸载选项**：卸载时可选择「保留数据」或「完全卸载（删除管理密码、账号 Token 和日志）」
+- **支持平台**：x86 与 ARM64（`platform=all`，纯 JS + PNG 图标，无原生二进制）
+- **安全**：管理密码 PBKDF2 哈希、HMAC 签名会话 Cookie、CSRF 校验、配置权限 600
 
-## Cloudflare Workers 版
+## 下载安装
 
-仓库里的 [`worker/`](worker/) 目录提供了 **Cloudflare Workers 原生版本**，不需要 PHP 服务器：
+前往 [Releases](https://github.com/mydaoke/cfdns-admin/releases/latest) 下载最新版本 `CFDNSAdmin.fpk`。
 
-- 单文件 `worker/worker.js`，页面 + API 全部在内
-- 配置与多账号 Token 存储在 Cloudflare KV（绑定变量名 `CFDNS_KV`）
-- 支持同样的多账号管理、DNS 记录管理、手机端界面、中英文切换
-- 部署步骤见 [worker/README.md](worker/README.md)（控制台粘贴或 Wrangler 两种方式）
+1. 把 `CFDNSAdmin.fpk` 上传到飞牛 fnOS
+2. 打开 fnOS **应用中心** → 安装本地应用 → 选择 `CFDNSAdmin.fpk`
+3. 如果提示缺少依赖，先在应用中心安装 **Node.js v22** 运行时（`nodejs_v22`）
+4. 安装时阅读免责声明并勾选同意
+5. 安装完成后打开桌面 **CFDNS Admin** 图标，或访问 `http://<fnOS IP>:18128/`
+6. 首次打开设置管理密码，点击「管理」添加 Cloudflare API Token（建议权限：`Zone → Zone → Read`、`Zone → DNS → Edit`）
 
-## fnOS 应用（Node.js 独立版）
+Releases 里的安装包由 GitHub Actions 使用官方 `fnpack` 自动构建。未配置签名 Secrets 时是**未签名本地测试包**，仅适合个人本地安装测试，不能直接提交应用商店上架。
 
-仓库里的 [`fnos/`](fnos/) 目录提供了 **飞牛 fnOS 应用**源码：
+## GitHub Actions 云编译
 
-- 使用 fnOS 的 Node.js 运行时（`nodejs_v22`），本地运行，不需要 PHP 或 Cloudflare Workers
-- 支持多账号、DNS 记录管理、移动端、中英文切换
-- 数据保存在 fnOS 应用数据目录，无需文件授权
-- 使用官方 `fnpack` 打包为 `.fpk` 安装包
-- 构建与安装步骤见 [fnos/README.md](fnos/README.md)
+工作流：[`.github/workflows/build-fnos.yml`](.github/workflows/build-fnos.yml)
 
-## 环境要求
+- 推送 `v*` 标签时自动触发
+- 校验 `fnos/manifest` 的 `version` 与标签一致
+- 下载官方 `fnpack`，执行 `fnos/build.sh` 生成 `CFDNSAdmin.fpk`
+- 上传构建产物，并创建/更新 GitHub Release 附件
+- 也支持在 Actions 页面手动 `workflow_dispatch`（只生成产物，不建 Release）
 
-- PHP **8.1+**（使用 `never` 返回类型等特性；已在 PHP 8.5 测试）
-- PHP 扩展：`curl`、`json`、`session`、`openssl`
-- 任意 Web 服务器（Nginx / Apache / Caddy），Web 根目录对 PHP 进程可写（用于生成配置）
-
-## 部署
-
-### 1. 上传
-
-把 `cfdns.php` 放到网站根目录，例如：
-
-```text
-/var/www/html/cfdns.php
-```
-
-### 2. 配置权限
-
-首次保存会在同目录生成 `.cfdns-config.php`。确认网站根目录对 PHP 进程可写；如果目录不可写，可以提前创建配置文件：
+发布新版本：
 
 ```bash
-touch /var/www/html/.cfdns-config.php
-printf '%s\n' '<?php http_response_code(404); exit; ?>' > /var/www/html/.cfdns-config.php
-chown www-data:www-data /var/www/html/.cfdns-config.php
-chmod 600 /var/www/html/.cfdns-config.php
+# 1. 修改 fnos/manifest 的 version（例如 1.0.1）和 changelog
+# 2. 提交并推送 main
+# 3. 打标签并推送，触发云编译和 Release
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
-（把 `www-data` 换成你的 PHP-FPM 运行用户）
+可选签名：在仓库 Secrets 配置 `FNPACK_KEY` 与 `FNPACK_CERT`（分别为开发者私钥和证书的 base64 内容），工作流会自动用 `fnpack cert import` 导入并执行签名构建；未配置时使用 `--nosign`。
 
-### 3. 打开后台
+本地构建：
 
-浏览器访问 `http://你的域名/cfdns.php`，首次会要求：
+```bash
+# 准备官方 fnpack（Linux x86 示例）
+curl -fL -o /usr/local/bin/fnpack \
+  https://static2.fnnas.com/fnpack/fnpack-1.3.4-linux-amd64
+chmod +x /usr/local/bin/fnpack
 
-1. 设置管理密码（至少 6 位）
-2. 填写 Cloudflare API Token（可稍后设置）
-
-### 4. Cloudflare API Token 权限
-
-在 Cloudflare 控制台 **My Profile → API Tokens → Create Token** 创建自定义 Token，至少需要：
-
-- `Zone → Zone → Read`
-- `Zone → DNS → Edit`
-
-范围选择要管理的域名（或 All zones）。
-
-## 使用说明
-
-- 顶部「账号」下拉框可快速切换 Cloudflare 账号
-- 点击「管理」打开账号管理面板：添加、编辑、切换、删除账号
-- 修改已有账号的 Token 时留空则保持原 Token
-- 右上角 **EN / 中文** 切换界面语言
-- 右上角「设置」可修改管理密码、进入账号管理
-
-## 目录结构
-
-```text
-cfdns.php              单文件应用（前端 + 后端 + 样式全部内联）
-.cfdns-config.php      运行时生成，保存密码哈希和账号 Token（不要提交到仓库）
-worker/                Cloudflare Workers 版本
-  worker.js            Worker 单文件（页面 + API）
-  wrangler.toml        Wrangler 配置
-  README.md            Workers 部署步骤
-fnos/                  飞牛 fnOS 应用（Node.js 独立版）
-  manifest             应用描述
-  app/                 服务端与 UI 入口
-  cmd/                 生命周期脚本
-  config/              权限与资源声明
-  build.sh             打包 .fpk 脚本
-  README.md            fnOS 构建与安装步骤
-LICENSE                MIT License
+cd fnos
+./build.sh          # 生成 fnos/CFDNSAdmin.fpk
 ```
 
-`.gitignore` 已忽略 `.cfdns-config.php`。
+本地构建需要 `python3`；如果存在 `node` 会额外做脚本语法检查。详细说明见 [fnos/README.md](fnos/README.md)。
 
-## 安全建议
+## 应用信息
 
-- 强烈建议通过 **HTTPS** 访问（否则密码和 Token 会明文传输）
-- 不要使用弱管理密码；默认入口没有验证码，公网暴露建议额外加 Basic Auth / IP 白名单 / 反向代理访问控制
-- 定期在 Cloudflare 控制台轮换 API Token
-- 不要将 `.cfdns-config.php`、备份文件或截图中的 Token 提交/公开
+| 项目 | 值 |
+|---|---|
+| appname | `CFDNSAdmin` |
+| 显示名 | CFDNS Admin |
+| 版本 | `1.0.0` |
+| 端口 | `18128` |
+| 运行时依赖 | `nodejs_v22` |
+| 平台 | `all`（x86 / ARM64） |
+| `micro_app` | `true`（启用飞牛 JS SDK 读取主题） |
+| 运行身份 | 专用包用户（`run-as: package`） |
+| 最低系统版本 | `1.2.0` |
+| 文件授权 | 不需要（`disable_authorization_path=true`） |
 
-## English
+## 数据与目录
 
-**CFDNS Admin** is a single-file PHP web UI for managing Cloudflare DNS records with multiple API tokens.
+- 应用源码：[`fnos/`](fnos/)
+- 页面与 API 逻辑来自 [`worker/worker.js`](worker/worker.js)，打包时经 `fnos/apply_fnos_patch.py` 注入飞牛版补丁（纯中文、主题切换、GitHub 链接等）
+- 配置与 Token：`$TRIM_PKGVAR/config.json`（权限 600）
+- 运行日志：`$TRIM_PKGVAR/app.log`
+- 服务端口：`18128`（冲突时需同时修改 `fnos/manifest` 的 `service_port` 与 `fnos/app/ui/config` 的 `port`）
+- 生命周期：`fnos/cmd/main` 管理启停，`wizard/install` 免责声明确认，`wizard/uninstall` 保留/完全卸载
 
-- Drop `cfdns.php` into any PHP 8.1+ web root (requires `curl`, `json`, `session`, `openssl`)
-- First visit: create an admin password and optionally add a Cloudflare API Token
-- Manage multiple accounts (add / edit / switch / delete), zones, DNS records (`A/AAAA/CNAME/TXT/MX/NS/PTR/SRV/CAA`), proxy toggle, TTL and MX priority
-- Mobile-first card layout, bottom-sheet modals and large touch targets
-- English / Chinese UI switch (API error messages localized too)
-- Security: hashed admin password, sessions, CSRF checks, hidden config file with PHP exit guard
+## 其他版本
 
-Suggested Cloudflare API Token permissions: `Zone → Zone → Read` + `Zone → DNS → Edit` (All zones).
+同一套页面与 API 还保留两个旧形态，供已有用户或特殊环境使用：
 
-## License
+- PHP 单文件版：[`cfdns.php`](cfdns.php)，说明见仓库历史/原 README
+- Cloudflare Workers 版：[`worker/`](worker/)、[`worker/README.md`](worker/README.md)
 
-[MIT](LICENSE)
+日常飞牛 NAS 使用请优先选择 fnOS 应用版本。
 
-*This project is not affiliated with or endorsed by Cloudflare, Inc.*
+## 许可证
+
+[MIT](LICENSE) © 2026 mydaoke
