@@ -57,17 +57,6 @@ def main() -> None:
         )
 
     # 2) GitHub 仓库链接（带 GitHub 图标）
-    if 'id="theme-toggle-top"' not in head:
-        theme_btn = (
-            '<button type="button" class="btn theme-toggle" id="theme-toggle-top" '
-            'aria-label="主题切换" title="主题切换"></button>'
-        )
-        head = head.replace('<div class="top-actions">', '<div class="top-actions">\n      ' + theme_btn, 1)
-        auth_btn = (
-            '<button type="button" class="btn btn-sm theme-toggle" '
-            'aria-label="主题切换" title="主题切换"></button>'
-        )
-        head = head.replace('<div class="auth-top">', '<div class="auth-top">' + auth_btn)
     if 'id="gh-link-top"' not in head:
         top_link = (
             '<a class="btn gh-link" id="gh-link-top" href="' + GH_URL +
@@ -105,15 +94,6 @@ def main() -> None:
         print("language init block not found", file=sys.stderr)
         sys.exit(1)
 
-    # 4) 暴露 toast 给主题切换按钮显示当前模式
-    if "window.__cfdnsToast = toast" not in main_js:
-        trimmed = main_js.rstrip()
-        if trimmed.endswith("})();"):
-            main_js = trimmed[:-5] + "  window.__cfdnsToast = toast;\n})();\n"
-        else:
-            print("main JS tail not recognized", file=sys.stderr)
-            sys.exit(1)
-
     s = re.sub(
         r"^const HTML_HEAD = .*;$",
         lambda m: "const HTML_HEAD = " + json.dumps(head, ensure_ascii=False) + ";",
@@ -125,7 +105,7 @@ def main() -> None:
         s, count=1, flags=re.M,
     )
     PATH.write_text(s, encoding="utf-8")
-    print("fnOS patch applied: Chinese-only, theme switch, GitHub link")
+    print("fnOS patch applied: Chinese-only, GitHub link, host theme bridge")
 
 
 if __name__ == "__main__":

@@ -76,7 +76,7 @@ cd fnos
 |---|---|
 | appname | `CFDNSAdmin` |
 | 显示名 | CFDNS Admin |
-| 版本 | `1.0.1` |
+| 版本 | `1.0.2` |
 | 端口 | `18128` |
 | 运行时依赖 | `nodejs_v22` |
 | 平台 | `all`（x86 / ARM64） |
@@ -96,7 +96,8 @@ cd fnos
 
 ## 其他版本
 
-同一套页面与 API 还保留两个旧形态，供已有用户或特殊环境使用：
+同一套页面与 API 还保留两个旧形态，供已有用户或特殊环境使用（**已同步主题配置：跟随系统浅色/深色 + 手动切换「跟随系统 → 浅色 → 深色」**）：
+
 
 - PHP 单文件版：[`cfdns.php`](cfdns.php)，说明见仓库历史/原 README
 - Cloudflare Workers 版：[`worker/`](worker/)、[`worker/README.md`](worker/README.md)

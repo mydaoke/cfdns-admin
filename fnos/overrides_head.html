@@ -1,110 +1,40 @@
-<script id="fnos-theme-early">
-(function () {
-  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-  var hostSystem = null;
-  var mode = 'auto';
-  var labels = { auto: '跟随系统', light: '浅色', dark: '深色' };
-  var icons = {
-    auto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
-    light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M19.07 4.93l-1.41 1.41M6.34 17.66l-1.41 1.41"/></svg>',
-    dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
-  };
-  try {
-    var saved = localStorage.getItem('cfdns_theme');
-    if (saved === 'auto' || saved === 'light' || saved === 'dark') mode = saved;
-  } catch (e) {}
-
-  function systemTheme() {
-    if (hostSystem === 'light' || hostSystem === 'dark') return hostSystem;
-    return mq && mq.matches ? 'light' : 'dark';
-  }
-  function effectiveTheme() { return mode === 'auto' ? systemTheme() : mode; }
-  function updateButtons() {
-    var list = document.querySelectorAll('.theme-toggle');
-    for (var i = 0; i < list.length; i++) {
-      var btn = list[i];
-      btn.innerHTML = icons[mode];
-      btn.title = '主题：' + labels[mode] + '（点击切换）';
-      btn.setAttribute('aria-label', btn.title);
-      btn.setAttribute('data-mode', mode);
-    }
-  }
-  function apply() {
-    var theme = effectiveTheme();
-    document.documentElement.setAttribute('data-theme', theme);
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#f3f7fb' : '#0b1120');
-    updateButtons();
-  }
-  function cycle() {
-    mode = mode === 'auto' ? 'light' : (mode === 'light' ? 'dark' : 'auto');
-    try { localStorage.setItem('cfdns_theme', mode); } catch (e) {}
-    apply();
-    if (typeof window.__cfdnsToast === 'function') window.__cfdnsToast('主题：' + labels[mode]);
-  }
-
-  window.__cfdnsNotifyHostTheme = function (theme) {
-    if (theme === 'light' || theme === 'dark') {
-      hostSystem = theme;
-      apply();
-    }
-  };
-  window.__cfdnsApplySystemTheme = apply;
-  window.__cfdnsThemeMode = function () { return mode; };
-
-  document.addEventListener('click', function (e) {
-    var btn = e.target && e.target.closest ? e.target.closest('.theme-toggle') : null;
-    if (!btn) return;
-    e.preventDefault();
-    cycle();
-  });
-  if (mq) {
-    var onChange = function () { apply(); };
-    if (mq.addEventListener) mq.addEventListener('change', onChange);
-    else if (mq.addListener) mq.addListener(onChange);
-  }
-  document.addEventListener('DOMContentLoaded', apply);
-  apply();
-})();
-</script>
 <script type="module">
 import { TrimApp } from './sdk.js';
 (function () {
   var sdk = null;
   try { sdk = new TrimApp(); } catch (e) { sdk = null; }
 
+  var applyHost = function (theme) {
+    if ((theme === 'light' || theme === 'dark') && window.__cfdnsTheme) {
+      window.__cfdnsTheme.setHostTheme(theme);
+    }
+  };
   var refresh = async function () {
     if (!sdk) return false;
     try {
       var cfg = await sdk.getPlatformConfig();
       if (cfg && (cfg.theme === 'light' || cfg.theme === 'dark')) {
-        if (typeof window.__cfdnsNotifyHostTheme === 'function') window.__cfdnsNotifyHostTheme(cfg.theme);
+        applyHost(cfg.theme);
         return true;
       }
     } catch (e) {}
     return false;
   };
 
-  if (!sdk) {
-    if (typeof window.__cfdnsApplySystemTheme === 'function') window.__cfdnsApplySystemTheme();
-  } else {
-    refresh().then(function (ok) {
-      if (!ok && typeof window.__cfdnsApplySystemTheme === 'function') window.__cfdnsApplySystemTheme();
-      // Web 宿主环境支持监听系统主题实时切换
-      if (ok && sdk.isWeb === true && sdk.isStandaloneWeb === false) {
-        try {
-          var p = sdk.$on('os/theme', function (theme) {
-            if (typeof window.__cfdnsNotifyHostTheme === 'function') window.__cfdnsNotifyHostTheme(theme);
-          });
-          if (p && typeof p.catch === 'function') p.catch(function () {});
-        } catch (e) {}
-      }
-      // 移动端 App 内嵌页 / 独立浏览器：回到前台时重新读取一次宿主主题
-      document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) refresh();
-      });
-      window.addEventListener('focus', function () { refresh(); });
+  if (sdk) {
+    refresh();
+    // Web 宿主环境支持监听系统主题实时切换；手动模式不会被系统主题覆盖
+    if (sdk.isWeb === true && sdk.isStandaloneWeb === false) {
+      try {
+        var p = sdk.$on('os/theme', applyHost);
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } catch (e) {}
+    }
+    // 移动端 App 内嵌页 / 独立浏览器：回到前台时重新读取一次宿主主题
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) refresh();
     });
+    window.addEventListener('focus', function () { refresh(); });
   }
 
   // GitHub 链接：优先通过宿主打开系统浏览器，失败则回退新窗口
