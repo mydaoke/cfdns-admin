@@ -1,0 +1,10 @@
+name = "cfdns-admin"
+main = "worker.js"
+compatibility_date = "2026-12-22"
+
+# 先在 Cloudflare 创建 KV 命名空间，再把 id 填到这里
+# 控制台：Storage & Databases -> KV -> Create namespace
+# 或命令：npx wrangler kv namespace create CFDNS_KV
+[[kv_namespaces]]
+binding = "CFDNS_KV"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
