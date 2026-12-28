@@ -839,7 +839,7 @@ $initial = [
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b1120">
-<title>Cloudflare DNS 管理</title>
+<title>CFDNS Admin</title>
 <style>
 :root{
   --bg:#070d1a; --card:#111b30; --card2:#15213a;
@@ -1502,7 +1502,7 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
 
   const I18N = {
     zh: {
-      docTitle: 'Cloudflare DNS 管理',
+      docTitle: 'CFDNS Admin',
       setupSub: '首次使用，请设置管理密码',
       setupPwdLabel: '管理密码（至少 6 位）',
       setupPwdPh: '设置管理密码',
@@ -1615,7 +1615,7 @@ window.CFDNS = <?= json_encode($initial, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_
       noZonesPermission: '账号下没有可用域名，请检查 Token 权限'
     },
     en: {
-      docTitle: 'Cloudflare DNS Manager',
+      docTitle: 'CFDNS Admin',
       setupSub: 'First-time setup — create an admin password',
       setupPwdLabel: 'Admin password (min 6 characters)',
       setupPwdPh: 'Set an admin password',

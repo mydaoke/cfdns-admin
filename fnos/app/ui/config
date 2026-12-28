@@ -7,19 +7,7 @@
       "protocol": "http",
       "port": "18128",
       "url": "/",
-      "allUsers": true,
-      "feature": {
-        "app": {
-          "navigationStyle": "default",
-          "navigationBarTextStyle": "white",
-          "navigationBarBackgroundColor": "0b1120",
-          "statusBarStyle": "default",
-          "backgroundColor": "0b1120",
-          "pageOrientation": "portrait",
-          "desktopMode": "auto",
-          "hideCopyLink": false
-        }
-      }
+      "allUsers": true
     }
   }
 }

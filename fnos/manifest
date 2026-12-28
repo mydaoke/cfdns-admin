@@ -17,4 +17,4 @@ service_port=18128
 checkport=true
 ctl_stop=true
 disable_authorization_path=true
-changelog=1.0.4 移动端页面锁定竖屏（pageOrientation=portrait），避免随手机旋转自动横竖屏翻转。
+changelog=1.0.4 移除 feature.app 容器配置，使用飞牛 App 默认容器，解决打开应用时屏幕翻转；顶部导航栏标题改为 CFDNS Admin 并跟随系统主题；保留纯中文界面、主题手动切换与 GitHub 仓库入口。
