@@ -1,5 +1,5 @@
 appname=CFDNSAdmin
-version=1.0.3
+version=1.0.4
 display_name=CFDNS Admin
 desc=Cloudflare DNS 管理后台：多账号 Token、手机优先、跟随系统主题并可手动切换。
 source=thirdparty
@@ -17,4 +17,4 @@ service_port=18128
 checkport=true
 ctl_stop=true
 disable_authorization_path=true
-changelog=1.0.3 所有版本（含 PHP 单文件与 Cloudflare Workers）移除英文语言切换，仅保留纯中文界面；飞牛应用同步更新。
+changelog=1.0.4 移动端页面锁定竖屏（pageOrientation=portrait），避免随手机旋转自动横竖屏翻转。

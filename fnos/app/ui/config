@@ -15,7 +15,7 @@
           "navigationBarBackgroundColor": "0b1120",
           "statusBarStyle": "default",
           "backgroundColor": "0b1120",
-          "pageOrientation": "auto",
+          "pageOrientation": "portrait",
           "desktopMode": "auto",
           "hideCopyLink": false
         }
