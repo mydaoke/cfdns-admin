@@ -779,9 +779,8 @@ export default {
     }
     const html = renderPage({ view: view, csrf: csrf, tokenSet: tokenSet });
     const headers = buildResponseHeaders(csrfCookie ? ['Set-Cookie: ' + csrfCookie] : [], 'text/html; charset=utf-8');
-    headers.set('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'");
+    headers.set('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors *");
     headers.set('X-Content-Type-Options', 'nosniff');
-    headers.set('X-Frame-Options', 'DENY');
     headers.set('Referrer-Policy', 'no-referrer');
     return new Response(method === 'HEAD' ? '' : html, { status: 200, headers: headers });
   },

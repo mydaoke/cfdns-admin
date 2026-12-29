@@ -1,5 +1,5 @@
 appname=CFDNSAdmin
-version=1.0.4
+version=1.0.5
 display_name=CFDNS Admin
 desc=Cloudflare DNS 管理后台：多账号 Token、手机优先、跟随系统主题并可手动切换。
 source=thirdparty
@@ -17,4 +17,4 @@ service_port=18128
 checkport=true
 ctl_stop=true
 disable_authorization_path=true
-changelog=1.0.4 移除 feature.app 容器配置，使用飞牛 App 默认容器，解决打开应用时屏幕翻转；顶部导航栏标题改为 CFDNS Admin 并跟随系统主题；保留纯中文界面、主题手动切换与 GitHub 仓库入口。
+changelog=1.0.5 修复飞牛桌面/应用中心 iframe 入口无法加载的问题：移除 X-Frame-Options: DENY，CSP 增加 frame-ancestors * 允许飞牛宿主嵌入；保留默认容器配置（无 feature.app）、CFDNS Admin 标题、主题跟随与纯中文界面。
