@@ -20,7 +20,7 @@
 |---|---|
 | appname | `CFDNSAdmin` |
 | 显示名 | CFDNS Admin |
-| 端口 | `18128` |
+| 端口 | 安装/升级向导填写，默认 `18128`（1024-65535） |
 | 运行时依赖 | `nodejs_v22` |
 | 平台 | `all`（x86 / ARM64） |
 | `micro_app` | `true`（启用飞牛 JS SDK） |

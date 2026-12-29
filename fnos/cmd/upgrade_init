@@ -1,2 +1,13 @@
 #!/bin/bash
+port="${wizard_port:-18128}"
+case "$port" in
+  ''|*[!0-9]*)
+    echo "服务端口必须是数字（1024-65535）。" > "$TRIM_TEMP_LOGFILE"
+    exit 1
+    ;;
+esac
+if [ "$port" -lt 1024 ] || [ "$port" -gt 65535 ]; then
+  echo "服务端口需在 1024-65535 之间。" > "$TRIM_TEMP_LOGFILE"
+  exit 1
+fi
 exit 0
